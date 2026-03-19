@@ -18,6 +18,10 @@ type PaidResult =
   | { paid: false; response: Response }
   | { paid: true; creator: string; withReceipt: (response: Response) => Response }
 
+type AuthResult =
+  | { authenticated: false; response: Response }
+  | { authenticated: true; address: string; withReceipt: (response: Response) => Response }
+
 /**
  * Handles a paid request by issuing a 402 challenge or verifying payment.
  *
@@ -46,6 +50,33 @@ export async function handlePaidRequest(
   return {
     paid: true,
     creator,
+    withReceipt: result.withReceipt,
+  }
+}
+
+/**
+ * Authenticate a request via MPP with $0 charge (free but proves wallet identity).
+ * This lets tempo CLI users authenticate without SIWX.
+ */
+export async function authenticateViaMpp(
+  request: Request,
+): Promise<AuthResult> {
+  const handler = mppx.tempo.charge({ amount: '0' })
+  const result = await handler(request)
+
+  if (result.status === 402) {
+    return { authenticated: false, response: result.challenge }
+  }
+
+  const credential = Credential.fromRequest(request)
+  const source = credential.source ?? ''
+  const address = source.startsWith('did:pkh:eip155:')
+    ? source.split(':').pop()!
+    : source
+
+  return {
+    authenticated: true,
+    address: address.toLowerCase(),
     withReceipt: result.withReceipt,
   }
 }

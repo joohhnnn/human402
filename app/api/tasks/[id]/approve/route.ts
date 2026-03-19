@@ -1,19 +1,15 @@
 import { getDb, getTaskById, atomicStatusTransition } from '@/lib/db'
-import { authenticateRequest } from '@/lib/siwx'
+import { authenticateViaMpp } from '@/lib/mppx'
 import { releaseReward } from '@/lib/wallet'
 
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  let caller: string
-  try {
-    caller = await authenticateRequest(request)
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Authentication failed'
-    return Response.json({ error: message }, { status: 401 })
-  }
+  const auth = await authenticateViaMpp(request)
+  if (!auth.authenticated) return auth.response
 
+  const caller = auth.address
   const { id } = await params
   const task = getTaskById(id)
 
@@ -61,5 +57,5 @@ export async function POST(
   }
 
   const updated = getTaskById(id)
-  return Response.json(updated)
+  return auth.withReceipt(Response.json(updated))
 }

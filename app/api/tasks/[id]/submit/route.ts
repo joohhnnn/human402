@@ -1,18 +1,16 @@
 import { getTaskById, atomicStatusTransition } from '@/lib/db'
-import { authenticateRequest } from '@/lib/siwx'
+import { authenticateViaMpp } from '@/lib/mppx'
 
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  let caller: string
-  try {
-    caller = await authenticateRequest(request)
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Authentication failed'
-    return Response.json({ error: message }, { status: 401 })
-  }
+  // Clone request before MPP consumes it, so we can read body after
+  const bodyClone = request.clone()
+  const auth = await authenticateViaMpp(request)
+  if (!auth.authenticated) return auth.response
 
+  const caller = auth.address
   const { id } = await params
   const task = getTaskById(id)
 
@@ -36,7 +34,7 @@ export async function POST(
 
   let body: { result?: string }
   try {
-    body = await request.json()
+    body = await bodyClone.json()
   } catch {
     return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
@@ -59,5 +57,5 @@ export async function POST(
   }
 
   const updated = getTaskById(id)
-  return Response.json(updated)
+  return auth.withReceipt(Response.json(updated))
 }
