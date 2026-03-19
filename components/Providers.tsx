@@ -5,13 +5,13 @@ import { RainbowKitProvider, getDefaultConfig } from '@rainbow-me/rainbowkit'
 import '@rainbow-me/rainbowkit/styles.css'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SessionProvider } from 'next-auth/react'
-import { tempoModerato } from 'viem/chains'
+import { tempo } from 'viem/chains'
 import { type ReactNode, useState } from 'react'
 
 const config = getDefaultConfig({
   appName: 'human402',
   projectId: 'human402-hackathon',
-  chains: [tempoModerato],
+  chains: [tempo],
 })
 
 export default function Providers({ children }: { children: ReactNode }) {

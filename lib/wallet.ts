@@ -1,7 +1,7 @@
 // lib/wallet.ts
 import { createClient, http, parseUnits, formatUnits } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
-import { tempoModerato } from 'viem/chains'
+import { tempo } from 'viem/chains'
 import { tempoActions } from 'viem/tempo'
 
 export const USDC_ADDRESS = '0x20c000000000000000000000b9537d11c60e8b50' as const
@@ -13,7 +13,7 @@ function getClient() {
 
   return createClient({
     account: privateKeyToAccount(key as `0x${string}`),
-    chain: tempoModerato.extend({ feeToken: USDC_ADDRESS }),
+    chain: tempo.extend({ feeToken: USDC_ADDRESS }),
     transport: http(),
   }).extend(tempoActions())
 }
