@@ -3,6 +3,7 @@ import { nanoid } from 'nanoid'
 import { validateCreateTaskInput } from '@/lib/types'
 import { createTask, listTasks } from '@/lib/db'
 import { handlePaidRequest } from '@/lib/mppx'
+import { notifyTaskCreated } from '@/lib/notify'
 
 export async function POST(request: NextRequest) {
   // Clone before reading body so mppx can also read it
@@ -43,6 +44,10 @@ export async function POST(request: NextRequest) {
     expires_at: now + sevenDays,
     created_at: now,
   })
+
+  // Fire-and-forget notification
+  const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000'
+  notifyTaskCreated(task, baseUrl, data.notify)
 
   const response = Response.json(task, { status: 201 })
   return result.withReceipt(response)
