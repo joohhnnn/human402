@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import Providers from '@/components/Providers'
 import WalletButton from '@/components/WalletButton'
+import GitHubLink from '@/components/GitHubLink'
 import Link from 'next/link'
 
 const geistSans = Geist({
@@ -48,7 +49,10 @@ export default function RootLayout({
                   Tasks
                 </Link>
               </div>
-              <WalletButton />
+              <div className="flex items-center gap-3">
+                <GitHubLink />
+                <WalletButton />
+              </div>
             </div>
           </header>
           <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-6">
